@@ -1,0 +1,110 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: 'JetBrains Mono', 'IBM Plex Mono', 'Courier New', monospace;
+  background: #0a0a0c;
+  color: #9ca3af;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Typography scale — desktop monitor + terminal (keep in sync) */
+:root {
+  --portfolio-monitor-font-size: clamp(0.58rem, 1.1vw, 0.72rem);
+  --portfolio-shell-font-size: clamp(0.72rem, 1.35vw, 0.88rem);
+  --portfolio-ui-font-size: clamp(0.65rem, 1.2vw, 0.78rem);
+  --portfolio-line-height: 1.35;
+}
+
+@media (max-width: 900px) {
+  :root {
+    --portfolio-shell-font-size: clamp(0.65rem, 3vw, 0.78rem);
+  }
+}
+
+#root {
+  min-height: 100%;
+  position: relative;
+}
+
+/* Symmetrical margins — tighter than 1.5" doc spec for larger terminal */
+.desktop {
+  position: relative;
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.65in;
+  box-sizing: border-box;
+}
+
+.desktop__terminal {
+  position: fixed;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  background: transparent;
+  pointer-events: auto;
+}
+
+.desktop__terminal--open {
+  inset: 0.65in;
+  width: auto !important;
+  height: auto !important;
+  max-width: none !important;
+  max-height: none !important;
+}
+
+/* Minimized — session stays mounted but nothing is shown */
+.desktop__terminal--hidden {
+  inset: auto;
+  width: 0 !important;
+  height: 0 !important;
+  min-height: 0;
+  max-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* Maximize — edge-to-edge within the browser window */
+.desktop__terminal--maximized {
+  inset: 0;
+  width: auto !important;
+  height: auto !important;
+  z-index: 25;
+  border-radius: 0;
+}
+
+.desktop__terminal--maximized .terminal-window {
+  border-radius: 0;
+}
+
+.desktop__terminal .terminal-window {
+  flex: 1;
+  min-height: 0;
+  width: 100% !important;
+  height: 100% !important;
+  max-height: none !important;
+}
+
+a {
+  color: inherit;
+}
+
+a:focus-visible {
+  outline: 1px solid #39ff14;
+  outline-offset: 2px;
+}

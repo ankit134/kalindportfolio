@@ -1,0 +1,253 @@
+/* Live system monitor — subtle grey backdrop; shell keeps its own colors */
+.monitor-desktop {
+  --desktop-shell-font-size: var(--portfolio-shell-font-size);
+  --desktop-shell-line-height: var(--portfolio-line-height);
+  --monitor-line-gap: calc(2 * var(--desktop-shell-line-height) * var(--desktop-shell-font-size));
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow-x: hidden;
+  overflow-y: hidden;
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  min-height: 100dvh;
+  padding: clamp(0.65rem, 2vw, 1.25rem);
+  box-sizing: border-box;
+  background:
+    radial-gradient(ellipse 85% 65% at 12% 6%, rgba(255, 255, 255, 0.02) 0%, transparent 58%),
+    radial-gradient(ellipse 75% 55% at 90% 88%, rgba(255, 255, 255, 0.015) 0%, transparent 52%),
+    linear-gradient(165deg, #0a0a0b 0%, #0d0d0f 50%, #09090a 100%);
+  pointer-events: none;
+  color: #6b7280;
+  font-size: var(--portfolio-monitor-font-size);
+}
+
+/* system info at top · shell at viewport center · processes at bottom */
+.monitor-desktop__top {
+  flex: 0 1 auto;
+  min-height: 0;
+  max-height: calc(50dvh - var(--monitor-line-gap));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.monitor-desktop__bottom {
+  flex: 0 1 auto;
+  margin-top: auto;
+  min-height: 0;
+  max-height: calc(50dvh - var(--monitor-line-gap));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.monitor-desktop__metrics {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: auto;
+  gap: clamp(0.5rem, 1.2vw, 0.85rem);
+}
+
+/* Shell fixed at vertical page center; stays visible when terminal is open */
+.monitor-desktop__shell {
+  position: fixed;
+  top: 50%;
+  left: 0;
+  right: 0;
+  z-index: 6;
+  transform: translateY(-50%);
+  pointer-events: none;
+  width: 100%;
+  padding-inline: clamp(0.65rem, 2vw, 1.25rem);
+  font-size: var(--desktop-shell-font-size);
+  line-height: var(--desktop-shell-line-height);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  box-sizing: border-box;
+}
+
+.monitor-desktop__shell--interactive {
+  pointer-events: auto;
+  z-index: 6;
+}
+
+.monitor-desktop__shell--raised {
+  z-index: 30;
+}
+
+.monitor-shell__form {
+  width: 100%;
+  margin-inline: 0;
+}
+
+.monitor-shell__status {
+  margin: 0.65rem 0 0;
+  text-align: center;
+  font-size: 0.78em;
+  color: #6b7280;
+}
+
+
+.monitor-desktop__bottom .monitor-panel--proc {
+  width: 100%;
+}
+
+.monitor-panel {
+  background: rgba(14, 14, 16, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 6px;
+  padding: 0.55rem 0.65rem;
+  min-height: 0;
+}
+
+.monitor-panel--interactive {
+  pointer-events: auto;
+}
+
+.monitor-panel__title {
+  margin: 0 0 0.45rem;
+  font-size: 0.72em;
+  font-weight: 500;
+  color: #52525b;
+  letter-spacing: 0.04em;
+  text-transform: lowercase;
+}
+
+/* Labels & values — white/grey only (not shell) */
+.monitor-label {
+  color: #71717a;
+}
+
+.monitor-muted {
+  color: #52525b;
+}
+
+.monitor-value {
+  color: #a1a1aa;
+}
+
+.monitor-kv {
+  margin: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.25rem 0.65rem;
+}
+
+.monitor-kv div {
+  display: contents;
+}
+
+.monitor-kv dt {
+  color: #52525b;
+  font-weight: 500;
+}
+
+.monitor-kv dt::after {
+  content: ':';
+}
+
+.monitor-kv dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Status tiers — subtle grey scale only */
+.monitor-status--ok {
+  color: #a1a1aa;
+}
+
+.monitor-status--warn {
+  color: #d4d4d8;
+}
+
+.monitor-status--critical {
+  color: #f4f4f5;
+}
+
+.monitor-kv--cores {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  column-gap: 0.85rem;
+}
+
+.monitor-proc {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.monitor-proc th {
+  text-align: left;
+  color: #52525b;
+  font-weight: 500;
+  padding: 0.15rem 0.4rem 0.25rem 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.monitor-proc td {
+  padding: 0.12rem 0.4rem 0.12rem 0;
+}
+
+.monitor-proc tbody tr:nth-child(odd) td {
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.monitor-proc__row--clickable {
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.monitor-proc__row--clickable:hover td {
+  background: rgba(255, 255, 255, 0.06) !important;
+  color: #d4d4d8;
+}
+
+.monitor-proc__row--dock-target td {
+  background: rgba(74, 222, 128, 0.06) !important;
+}
+
+.monitor-proc__row--dock-target {
+  position: relative;
+  animation: monitor-dock-target-pulse 2.2s ease-in-out infinite;
+}
+
+@keyframes monitor-dock-target-pulse {
+  0%,
+  100% {
+    box-shadow: inset 0 0 0 1px rgba(74, 222, 128, 0.2);
+  }
+  50% {
+    box-shadow: inset 0 0 0 1px rgba(74, 222, 128, 0.5);
+  }
+}
+
+.monitor-proc__row--portfolio td:last-child {
+  color: #d4d4d8;
+}
+
+@media (max-width: 900px) {
+  .monitor-desktop__metrics {
+    grid-template-columns: repeat(4, minmax(9.5rem, 1fr));
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .monitor-desktop__bottom .monitor-panel--proc {
+    max-height: 9rem;
+  }
+
+  .monitor-proc {
+    font-size: 0.62em;
+  }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .monitor-proc__row--dock-target {
+    animation: none;
+    box-shadow: inset 0 0 0 1px rgba(74, 222, 128, 0.35);
+  }
+}
